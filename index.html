@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal VIP Club - Tempo Real</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    
+    <style>
+        :root {
+            /* Cores Minimalistas */
+            --gold: #D4AF37;
+            --gold-light: #E6C757;
+            --gold-dark: #B8941F;
+            
+            /* Backgrounds Escuros */
+            --bg-primary: #0A0A0A;
+            --bg-secondary: #111111;
+            --bg-tertiary: #1A1A1A;
+            --bg-card: #161616;
+            --bg-input: #1F1F1F;
+            
+            /* Textos */
+            --text-primary: #FFFFFF;
+            --text-secondary: #CCCCCC;
+            --text-muted: #888888;
+            --text-gold: var(--gold);
+            
+            /* Bordas */
+            --border: #333333;
+            --border-light: #444444;
+            --border-gold: var(--gold);
+            
+            /* Sombras */
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Firebase Setup Screen */
+        .setup-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .setup-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .setup-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .setup-logo {
+            width: 60px;
+            height: 60px;
+            background: var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: black;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .setup-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .setup-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .setup-steps {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .setup-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .setup-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-number {
+            background: var(--gold);
+            color: black;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .firebase-config {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .status-connecting {
+            background: rgba(217, 119, 6, 0.15);
+            color: #F59E0B;
+            border: 1px solid rgba(217, 119, 6, 0.3);
+        }
+
+        .status-connected {
+            background: rgba(5, 150, 105, 0.15);
+            color: #10B981;
+            border: 1px solid rgba(5, 150, 105, 0.3);
+        }
+
+        .status-error {
+            background: rgba(220, 38, 38, 0.15);
+            color: #EF4444;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Login Screen */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo {
+            width: 60px;
+            height: 60px;
+            background: var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: black;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .login-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .login-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.5rem;
+            background: var(--gold);
+            color: black;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: var(--gold-light);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-color: var(--border-light);
+        }
+
+        .btn-success {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #047857;
+        }
+
+        .btn-danger {
+            background: #DC2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #B91C1C;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.875rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-xs {
+            padding: 0.375rem 0.625rem;
+            font-size: 0.8rem;
+        }
+
+        .credentials {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .credentials-title {
+            color: var(--gold);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .credential-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .credential-user {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .credential-pass {
+            color: var(--text-muted);
+            font-family: 'Courier New', monospace;
+        }
+
+        /* App Layout */
+        .app {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .app.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: black;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .nav-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-subtitle {
+            font-size: 0.8rem;
+            color: var(--gold);
+            font-weight: 500;
+            margin-left: 0.5rem;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-logout {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-logout:hover {
+            background: #DC2626;
+            color: white;
+            border-color: #DC2626;
+        }
+
+        /* Horizontal Navigation */
+        .horizontal-nav {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .nav-tab.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-icon {
+            color: var(--gold);
+            font-size: 1.1rem;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .form-grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+        .form-select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .form-select option {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-light);
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Tables */
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .table-empty {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .table-empty i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--gold);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-ativo {
+            background: rgba(5, 150, 105, 0.15);
+            color: #10B981;
+        }
+
+        .status-inativo {
+            background: rgba(220, 38, 38, 0.15);
+            color: #EF4444;
+        }
+
+        .status-auditoria {
+            background: rgba(217, 119, 6, 0.15);
+            color: #F59E0B;
+        }
+
+        .status-suspenso {
+            background: rgba(147, 51, 234, 0.15);
+            color: #A855F7;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Member Info Modal */
+        .member-info-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: black;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+
+        .member-name-display {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .member-name-display h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .member-id-display {
+            color: var(--gold);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        /* Search Input Enhancement */
+        .search-input-container {
+            position: relative;
+        }
+
+        .search-input-container .form-input {
+            padding-right: 3rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* ID Feedback */
+        .id-feedback {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-height: 1.2rem;
+        }
+
+        .id-feedback.available {
+            color: #10B981;
+        }
+
+        .id-feedback.exists {
+            color: #EF4444;
+        }
+
+        .form-input.valid {
+            border-color: #10B981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.1);
+        }
+
+        .form-input.invalid {
+            border-color: #EF4444;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.1);
+        }
+
+        .feedback-icon {
+            font-size: 0.9rem;
+        }
+
+        .form-help {
+            display: block;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+            max-width: 300px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-success { border-left: 4px solid #10B981; }
+        .toast-error { border-left: 4px solid #EF4444; }
+        .toast-warning { border-left: 4px solid #F59E0B; }
+        .toast-info { border-left: 4px solid #3B82F6; }
+
+        /* Realtime Indicator */
+        .realtime-indicator {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .realtime-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10B981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .top-nav {
+                padding: 1rem;
+            }
+
+            .content {
+                padding: 1rem;
+            }
+
+            .form-grid-2,
+            .form-grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .horizontal-nav {
+                padding: 0 1rem;
+            }
+
+            .nav-tab {
+                padding: 0.875rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .setup-card,
+            .login-card {
+                margin: 1rem;
+                padding: 2rem;
+            }
+
+            .modal-content {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gold);
+        }
+    </style>
+</head>
+<body>
+    <!-- Firebase Setup Screen -->
+    <div class="setup-container" id="setupScreen">
+        <div class="setup-card">
+            <div class="setup-header">
+                <div class="setup-logo">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <h1 class="setup-title">Royal VIP - Tempo Real</h1>
+                <p class="setup-subtitle">Configure o Firebase para sincronização em tempo real</p>
+            </div>
+
+            <div class="connection-status status-connecting" id="connectionStatus">
+                <div class="spinner"></div>
+                <span>Conectando ao Firebase...</span>
+            </div>
+
+            <div class="setup-steps">
+                <div class="setup-step">
+                    <div class="step-number">1</div>
+                    <div class="step-text">
+                        <strong>Crie um projeto Firebase:</strong><br>
+                        Acesse <a href="https://console.firebase.google.com" target="_blank" style="color: var(--gold);">console.firebase.google.com</a> e crie um novo projeto
+                    </div>
+                </div>
+                <div class="setup-step">
+                    <div class="step-number">2</div>
+                    <div class="step-text">
+                        <strong>Ative o Realtime Database:</strong><br>
+                        No console, vá em "Realtime Database" e clique em "Criar banco de dados"
+                    </div>
+                </div>
+                <div class="setup-step">
+                    <div class="step-number">3</div>
+                    <div class="step-text">
+                        <strong>Configure as regras:</strong><br>
+                        Defina as regras de segurança como públicas para teste (pode restringir depois)
+                    </div>
+                </div>
+                <div class="setup-step">
+                    <div class="step-number">4</div>
+                    <div class="step-text">
+                        <strong>Copie a configuração:</strong><br>
+                        Vá em "Configurações do projeto" > "Geral" > "Seus apps" e copie a config
+                    </div>
+                </div>
+            </div>
+
+            <div class="firebase-config" id="firebaseConfig">
+// Cole aqui sua configuração do Firebase
+const firebaseConfig = {
+  apiKey: "sua-api-key",
+  authDomain: "seu-projeto.firebaseapp.com",
+  databaseURL: "https://seu-projeto-default-rtdb.firebaseio.com/",
+  projectId: "seu-projeto",
+  storageBucket: "seu-projeto.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef123456"
+};
+            </div>
+
+            <div class="form-group">
+                <button class="btn btn-full" onclick="showConfigModal()">
+                    <i class="fas fa-cog"></i>
+                    Configurar Firebase
+                </button>
+            </div>
+
+            <div class="form-group">
+                <button class="btn btn-secondary btn-full" onclick="useDemoMode()">
+                    <i class="fas fa-play"></i>
+                    Usar Modo Demo (Sem Sincronização)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen" style="display: none;">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <h1 class="login-title">Royal VIP</h1>
+                <p class="login-subtitle">Sistema de Gestão - Tempo Real</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Usuário</label>
+                    <input type="text" id="username" class="form-input" placeholder="Digite seu usuário" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Senha</label>
+                    <input type="password" id="password" class="form-input" placeholder="Digite sua senha" required>
+                </div>
+                <button type="submit" class="btn btn-full">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Entrar
+                </button>
+            </form>
+
+            <div class="credentials">
+                <div class="credentials-title">Credenciais</div>
+                <div class="credential-item">
+                    <span class="credential-user">admin</span>
+                    <span class="credential-pass">royal2024vip</span>
+                </div>
+                <div class="credential-item">
+                    <span class="credential-user">operador</span>
+                    <span class="credential-pass">operador123</span>
+                </div>
+                <div class="credential-item">
+                    <span class="credential-user">visualizador</span>
+                    <span class="credential-pass">viewer123</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App -->
+    <div class="app" id="app">
+        <!-- Top Navigation -->
+        <div class="top-nav">
+            <div class="nav-brand">
+                <div class="nav-logo">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <h1 class="nav-title">Royal VIP <span class="nav-subtitle" id="modeIndicator">TEMPO REAL</span></h1>
+            </div>
+            <div class="nav-user">
+                <div class="user-info">
+                    <div class="user-name" id="userName">admin</div>
+                    <div class="user-role" id="userRole">ADMINISTRADOR</div>
+                </div>
+                <button class="btn btn-logout btn-sm" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Sair
+                </button>
+            </div>
+        </div>
+
+        <!-- Horizontal Navigation -->
+        <div class="horizontal-nav">
+            <div class="nav-tab active" onclick="showTab('registros')">
+                <i class="fas fa-users"></i>
+                Registros
+            </div>
+            <div class="nav-tab" onclick="showTab('dados')">
+                <i class="fas fa-chart-line"></i>
+                Dados
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Tab: Registros -->
+            <div class="tab-content active" id="registros">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="card-icon fas fa-user-plus"></i>
+                            Adicionar Membro
+                        </h2>
+                    </div>
+                    <form id="memberForm" class="form-grid form-grid-3">
+                        <div class="form-group">
+                            <label class="form-label">ID do Membro</label>
+                            <input type="text" id="memberId" class="form-input" placeholder="Ex: VIP001" required oninput="checkMemberIdExists(this.value)">
+                            <div id="memberIdFeedback" class="id-feedback"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nome Completo</label>
+                            <input type="text" id="memberName" class="form-input" placeholder="Nome do membro" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select id="memberStatus" class="form-select" required>
+                                <option value="Ativo">Ativo</option>
+                                <option value="Inativo">Inativo</option>
+                                <option value="Auditoria">Auditoria</option>
+                                <option value="Suspenso">Suspenso</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn">
+                                <i class="fas fa-plus"></i>
+                                Adicionar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="card-icon fas fa-search"></i>
+                            Pesquisar Membro
+                        </h2>
+                    </div>
+                    <div class="form-grid form-grid-2">
+                        <div class="form-group">
+                            <div class="search-input-container">
+                                <input type="text" id="searchMember" class="form-input" placeholder="Digite o ID ou nome do membro..." onkeypress="handleSearchKeyPress(event)">
+                                <i class="fas fa-search search-icon"></i>
+                            </div>
+                            <small class="form-help">Pressione Enter para pesquisar ou clique no botão</small>
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn-secondary" onclick="searchMembers()">
+                                <i class="fas fa-search"></i>
+                                Pesquisar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="card-icon fas fa-list"></i>
+                            Membros
+                        </h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Status</th>
+                                    <th>Cadastrado</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="membersTable">
+                                <tr>
+                                    <td colspan="5" class="table-empty">
+                                        <i class="fas fa-users"></i>
+                                        <div>Nenhum membro cadastrado</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Dados -->
+            <div class="tab-content" id="dados">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-value" id="totalMembers">0</div>
+                        <div class="stat-label">Total de Membros</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="stat-value" id="activeMembers">0</div>
+                        <div class="stat-label">Membros Ativos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-times"></i>
+                        </div>
+                        <div class="stat-value" id="inactiveMembers">0</div>
+                        <div class="stat-label">Membros Inativos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="stat-value" id="activePercentage">0%</div>
+                        <div class="stat-label">Taxa de Atividade</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="card-icon fas fa-table"></i>
+                            Dados dos Membros
+                        </h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Status</th>
+                                    <th>Cadastrado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTable">
+                                <tr>
+                                    <td colspan="4" class="table-empty">
+                                        <i class="fas fa-chart-line"></i>
+                                        <div>Nenhum dado disponível</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Member Info Modal -->
+    <div class="modal" id="memberInfoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-user-circle" style="color: var(--gold);"></i>
+                    Informações do Membro
+                </h2>
+                <button class="modal-close" onclick="closeMemberInfoModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="member-avatar" id="memberAvatar">
+                <i class="fas fa-user"></i>
+            </div>
+            
+            <div class="member-name-display">
+                <h3 id="modalMemberName">Nome do Membro</h3>
+                <div class="member-id-display" id="modalMemberId">ID: VIP001</div>
+            </div>
+            
+            <div class="member-info-grid">
+                <div class="info-item">
+                    <span class="info-label">
+                        <i class="fas fa-id-badge"></i>
+                        Status
+                    </span>
+                    <span class="info-value" id="modalMemberStatus">Ativo</span>
+                </div>
+                
+                <div class="info-item">
+                    <span class="info-label">
+                        <i class="fas fa-calendar-plus"></i>
+                        Data de Cadastro
+                    </span>
+                    <span class="info-value" id="modalMemberDate">01/01/2024</span>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button class="btn btn-secondary" onclick="closeMemberInfoModal()" style="flex: 1;">
+                    <i class="fas fa-times"></i>
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Config Modal -->
+    <div class="modal" id="configModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-cog" style="color: var(--gold);"></i>
+                    Configurar Firebase
+                </h2>
+                <button class="modal-close" onclick="closeConfigModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="configForm">
+                <div class="form-group">
+                    <label class="form-label">Database URL</label>
+                    <input type="url" id="databaseURL" class="form-input" placeholder="https://seu-projeto-default-rtdb.firebaseio.com/" required>
+                    <small class="form-help">URL do Realtime Database do seu projeto Firebase</small>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeConfigModal()" style="flex: 1;">
+                        <i class="fas fa-times"></i>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn" style="flex: 1;">
+                        <i class="fas fa-save"></i>
+                        Conectar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Realtime Indicator -->
+    <div class="realtime-indicator" id="realtimeIndicator" style="display: none;">
+        <div class="realtime-dot"></div>
+        <span id="realtimeStatus">Sincronizado</span>
+    </div>
+
+    <script>
+        // Global variables
+        let members = [];
+        let currentUser = null;
+        let database = null;
+        let isFirebaseConnected = false;
+        let isDemoMode = false;
+
+        // Default users
+        const defaultUsers = [
+            { username: 'admin', password: 'royal2024vip', role: 'Administrador', status: 'Ativo', createdAt: '01/01/2024 00:00:00', lastAccess: 'Nunca' },
+            { username: 'operador', password: 'operador123', role: 'Operador', status: 'Ativo', createdAt: '01/01/2024 00:00:00', lastAccess: 'Nunca' },
+            { username: 'visualizador', password: 'viewer123', role: 'Visualizador', status: 'Ativo', createdAt: '01/01/2024 00:00:00', lastAccess: 'Nunca' }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Setup event listeners
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('memberForm').addEventListener('submit', handleAddMember);
+            document.getElementById('configForm').addEventListener('submit', handleFirebaseConfig);
+            
+            // Try to auto-connect with saved config
+            const savedConfig = localStorage.getItem('firebaseConfig');
+            if (savedConfig) {
+                try {
+                    const config = JSON.parse(savedConfig);
+                    initializeFirebase(config);
+                } catch (error) {
+                    console.error('Erro ao carregar configuração salva:', error);
+                    updateConnectionStatus('error', 'Erro na configuração salva');
+                }
+            } else {
+                updateConnectionStatus('error', 'Firebase não configurado');
+            }
+        });
+
+        // Firebase Configuration
+        function showConfigModal() {
+            document.getElementById('configModal').classList.add('active');
+        }
+
+        function closeConfigModal() {
+            document.getElementById('configModal').classList.remove('active');
+        }
+
+        function handleFirebaseConfig(e) {
+            e.preventDefault();
+            
+            const databaseURL = document.getElementById('databaseURL').value.trim();
+            
+            if (!databaseURL) {
+                showToast('Preencha a URL do database', 'error');
+                return;
+            }
+
+            const config = {
+                databaseURL: databaseURL
+            };
+
+            initializeFirebase(config);
+            closeConfigModal();
+        }
+
+        function initializeFirebase(config) {
+            updateConnectionStatus('connecting', 'Conectando ao Firebase...');
+            
+            try {
+                // Initialize Firebase
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(config);
+                }
+                
+                database = firebase.database();
+                
+                // Test connection
+                const testRef = database.ref('.info/connected');
+                testRef.on('value', function(snapshot) {
+                    if (snapshot.val() === true) {
+                        isFirebaseConnected = true;
+                        updateConnectionStatus('connected', 'Conectado ao Firebase');
+                        
+                        // Save config
+                        localStorage.setItem('firebaseConfig', JSON.stringify(config));
+                        
+                        // Setup realtime listeners
+                        setupRealtimeListeners();
+                        
+                        // Show login screen
+                        setTimeout(() => {
+                            showLogin();
+                        }, 1500);
+                    } else {
+                        isFirebaseConnected = false;
+                        updateConnectionStatus('error', 'Desconectado do Firebase');
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Erro ao inicializar Firebase:', error);
+                updateConnectionStatus('error', 'Erro ao conectar: ' + error.message);
+            }
+        }
+
+        function useDemoMode() {
+            isDemoMode = true;
+            isFirebaseConnected = false;
+            
+            // Load demo data
+            members = JSON.parse(localStorage.getItem('demoMembers')) || [];
+            
+            updateConnectionStatus('connected', 'Modo Demo Ativo');
+            document.getElementById('modeIndicator').textContent = 'MODO DEMO';
+            
+            setTimeout(() => {
+                showLogin();
+            }, 1000);
+        }
+
+        function updateConnectionStatus(status, message) {
+            const statusElement = document.getElementById('connectionStatus');
+            statusElement.className = `connection-status status-${status}`;
+            
+            let icon = '';
+            if (status === 'connecting') {
+                icon = '<div class="spinner"></div>';
+            } else if (status === 'connected') {
+                icon = '<i class="fas fa-check-circle"></i>';
+            } else if (status === 'error') {
+                icon = '<i class="fas fa-exclamation-circle"></i>';
+            }
+            
+            statusElement.innerHTML = `${icon}<span>${message}</span>`;
+        }
+
+        function setupRealtimeListeners() {
+            if (!database) return;
+            
+            // Listen to members changes
+            const membersRef = database.ref('members');
+            membersRef.on('value', function(snapshot) {
+                const data = snapshot.val();
+                members = data ? Object.values(data) : [];
+                
+                updateStats();
+                updateTables();
+                
+                // Show realtime indicator
+                showRealtimeIndicator('Dados sincronizados');
+            });
+        }
+
+        function showLogin() {
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+        }
+
+        // Authentication
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (!username || !password) {
+                showToast('Preencha todos os campos', 'error');
+                return;
+            }
+            
+            const user = defaultUsers.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                if (user.status !== 'Ativo') {
+                    showToast('Usuário inativo', 'error');
+                    return;
+                }
+                
+                currentUser = user;
+                user.lastAccess = new Date().toLocaleString('pt-BR');
+                
+                showApp();
+                setupUserInterface();
+                showToast(`Bem-vindo, ${user.username}!`, 'success');
+                
+                // Show realtime indicator
+                if (isFirebaseConnected) {
+                    document.getElementById('realtimeIndicator').style.display = 'flex';
+                }
+            } else {
+                showToast('Credenciais inválidas', 'error');
+            }
+        }
+
+        function setupUserInterface() {
+            document.getElementById('userName').textContent = currentUser.username;
+            document.getElementById('userRole').textContent = currentUser.role.toUpperCase();
+        }
+
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('app').classList.add('active');
+            
+            // Load initial data
+            updateStats();
+            updateTables();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('app').classList.remove('active');
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('realtimeIndicator').style.display = 'none';
+            showToast('Logout realizado', 'info');
+            document.getElementById('loginForm').reset();
+        }
+
+        // Navigation
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class
+            document.querySelectorAll('.nav-tab').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class
+            const navItem = document.querySelector(`[onclick="showTab('${tabName}')"]`);
+            if (navItem) {
+                navItem.classList.add('active');
+            }
+            
+            // Update data
+            if (tabName === 'dados') {
+                updateStats();
+                updateDataTable();
+            }
+        }
+
+        // Add member
+        function handleAddMember(e) {
+            e.preventDefault();
+            
+            const memberId = document.getElementById('memberId').value.trim();
+            const memberName = document.getElementById('memberName').value.trim();
+            const memberStatus = document.getElementById('memberStatus').value;
+            
+            if (!memberId || !memberName || !memberStatus) {
+                showToast('Preencha todos os campos', 'error');
+                return;
+            }
+            
+            if (members.find(m => m.id.toLowerCase() === memberId.toLowerCase())) {
+                showToast('ID já existe - escolha outro', 'error');
+                return;
+            }
+            
+            const newMember = {
+                id: memberId,
+                name: memberName,
+                status: memberStatus,
+                createdAt: new Date().toLocaleString('pt-BR'),
+                createdBy: currentUser.username
+            };
+            
+            // Save to Firebase or localStorage
+            if (isFirebaseConnected && database) {
+                const memberRef = database.ref('members').push();
+                memberRef.set(newMember).then(() => {
+                    showToast('Membro adicionado e sincronizado!', 'success');
+                    showRealtimeIndicator('Membro adicionado');
+                }).catch((error) => {
+                    console.error('Erro ao salvar no Firebase:', error);
+                    showToast('Erro ao sincronizar', 'error');
+                });
+            } else {
+                // Demo mode - save locally
+                members.push(newMember);
+                localStorage.setItem('demoMembers', JSON.stringify(members));
+                updateStats();
+                updateTables();
+                showToast('Membro adicionado (modo demo)!', 'success');
+            }
+            
+            document.getElementById('memberForm').reset();
+            document.getElementById('memberIdFeedback').innerHTML = '';
+            document.getElementById('memberId').classList.remove('valid', 'invalid');
+        }
+
+        // Search members
+        function searchMembers() {
+            const searchTerm = document.getElementById('searchMember').value.trim();
+            
+            if (!searchTerm) {
+                showToast('Digite um ID ou nome para pesquisar', 'warning');
+                return;
+            }
+            
+            const searchLower = searchTerm.toLowerCase();
+            
+            // First try to find exact ID match
+            let member = members.find(m => m.id.toLowerCase() === searchLower);
+            
+            // If no exact ID match, try partial matches
+            if (!member) {
+                const filteredMembers = members.filter(m => 
+                    m.id.toLowerCase().includes(searchLower) || 
+                    m.name.toLowerCase().includes(searchLower)
+                );
+                
+                if (filteredMembers.length === 1) {
+                    member = filteredMembers[0];
+                } else if (filteredMembers.length > 1) {
+                    updateMembersTable(filteredMembers);
+                    showToast(`${filteredMembers.length} membros encontrados`, 'info');
+                    return;
+                } else {
+                    showToast('Nenhum membro encontrado', 'error');
+                    updateMembersTable();
+                    return;
+                }
+            }
+            
+            // Show member info in popup
+            if (member) {
+                showMemberInfoModal(member);
+                updateMembersTable([member]);
+            }
+        }
+
+        function handleSearchKeyPress(event) {
+            if (event.key === 'Enter') {
+                searchMembers();
+            }
+        }
+
+        // Show member info modal
+        function showMemberInfoModal(member) {
+            document.getElementById('modalMemberName').textContent = member.name;
+            document.getElementById('modalMemberId').textContent = `ID: ${member.id}`;
+            document.getElementById('modalMemberStatus').textContent = member.status;
+            document.getElementById('modalMemberDate').textContent = member.createdAt;
+            
+            // Update avatar with first letter of name
+            const avatar = document.getElementById('memberAvatar');
+            const firstLetter = member.name.charAt(0).toUpperCase();
+            avatar.innerHTML = firstLetter;
+            
+            // Update status color
+            const statusElement = document.getElementById('modalMemberStatus');
+            statusElement.className = `info-value status-badge status-${member.status.toLowerCase()}`;
+            
+            // Show modal
+            document.getElementById('memberInfoModal').classList.add('active');
+        }
+
+        function closeMemberInfoModal() {
+            document.getElementById('memberInfoModal').classList.remove('active');
+        }
+
+        // Delete member
+        function deleteMember(memberId) {
+            if (isFirebaseConnected && database) {
+                // Find and delete from Firebase
+                const membersRef = database.ref('members');
+                membersRef.once('value', function(snapshot) {
+                    snapshot.forEach(function(childSnapshot) {
+                        const member = childSnapshot.val();
+                        if (member.id === memberId) {
+                            childSnapshot.ref.remove().then(() => {
+                                showToast('Membro excluído e sincronizado!', 'success');
+                                showRealtimeIndicator('Membro excluído');
+                            }).catch((error) => {
+                                console.error('Erro ao excluir do Firebase:', error);
+                                showToast('Erro ao sincronizar exclusão', 'error');
+                            });
+                            return true; // Break the loop
+                        }
+                    });
+                });
+            } else {
+                // Demo mode - delete locally
+                members = members.filter(m => m.id !== memberId);
+                localStorage.setItem('demoMembers', JSON.stringify(members));
+                updateStats();
+                updateTables();
+                showToast('Membro excluído (modo demo)!', 'success');
+            }
+        }
+
+        // Update stats
+        function updateStats() {
+            const totalMembers = members.length;
+            const activeMembers = members.filter(m => m.status === 'Ativo').length;
+            const inactiveMembers = totalMembers - activeMembers;
+            const activePercentage = totalMembers > 0 ? Math.round((activeMembers / totalMembers) * 100) : 0;
+            
+            document.getElementById('totalMembers').textContent = totalMembers;
+            document.getElementById('activeMembers').textContent = activeMembers;
+            document.getElementById('inactiveMembers').textContent = inactiveMembers;
+            document.getElementById('activePercentage').textContent = activePercentage + '%';
+        }
+
+        // Update tables
+        function updateTables() {
+            updateMembersTable();
+            updateDataTable();
+        }
+
+        function updateMembersTable(filteredMembers = null) {
+            const tbody = document.getElementById('membersTable');
+            const membersToShow = filteredMembers || members;
+            
+            if (membersToShow.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="table-empty">
+                            <i class="fas fa-users"></i>
+                            <div>${filteredMembers ? 'Nenhum resultado encontrado' : 'Nenhum membro cadastrado'}</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = membersToShow.map(member => `
+                <tr>
+                    <td><strong>${member.id}</strong></td>
+                    <td>${member.name}</td>
+                    <td><span class="status-badge status-${member.status.toLowerCase()}">${member.status}</span></td>
+                    <td>${member.createdAt}</td>
+                    <td>
+                        <button class="btn btn-secondary btn-xs" onclick="showMemberInfoModal(${JSON.stringify(member).replace(/"/g, '&quot;')})" title="Ver detalhes">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-danger btn-xs" onclick="deleteMember('${member.id}')" title="Excluir">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateDataTable() {
+            const tbody = document.getElementById('dataTable');
+            
+            if (members.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="table-empty">
+                            <i class="fas fa-chart-line"></i>
+                            <div>Nenhum dado disponível</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = members.map(member => `
+                <tr>
+                    <td><strong>${member.id}</strong></td>
+                    <td>${member.name}</td>
+                    <td><span class="status-badge status-${member.status.toLowerCase()}">${member.status}</span></td>
+                    <td>${member.createdAt}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ID Validation
+        function checkMemberIdExists(id) {
+            const input = document.getElementById('memberId');
+            const feedback = document.getElementById('memberIdFeedback');
+            
+            if (!id || id.trim() === '') {
+                feedback.innerHTML = '';
+                input.classList.remove('valid', 'invalid');
+                return;
+            }
+            
+            const trimmedId = id.trim();
+            const exists = members.some(member => member.id.toLowerCase() === trimmedId.toLowerCase());
+            
+            if (exists) {
+                feedback.innerHTML = '<i class="fas fa-times-circle feedback-icon"></i> ID já existe';
+                feedback.className = 'id-feedback exists';
+                input.classList.remove('valid');
+                input.classList.add('invalid');
+            } else {
+                feedback.innerHTML = '<i class="fas fa-check-circle feedback-icon"></i> ID disponível';
+                feedback.className = 'id-feedback available';
+                input.classList.remove('invalid');
+                input.classList.add('valid');
+            }
+        }
+
+        // Realtime indicator
+        function showRealtimeIndicator(message) {
+            const indicator = document.getElementById('realtimeIndicator');
+            const status = document.getElementById('realtimeStatus');
+            
+            if (indicator && status) {
+                status.textContent = message;
+                indicator.style.display = 'flex';
+                
+                setTimeout(() => {
+                    if (isFirebaseConnected) {
+                        status.textContent = 'Sincronizado';
+                    } else {
+                        status.textContent = 'Modo Demo';
+                    }
+                }, 2000);
+            }
+        }
+
+        // Toast
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type} show`;
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <i class="fas fa-${getToastIcon(type)}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (document.body.contains(toast)) {
+                        document.body.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        function getToastIcon(type) {
+            const icons = {
+                success: 'check-circle',
+                error: 'exclamation-circle',
+                warning: 'exclamation-triangle',
+                info: 'info-circle'
+            };
+            return icons[type] || 'info-circle';
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const activeModal = document.querySelector('.modal.active');
+                if (activeModal) {
+                    activeModal.classList.remove('active');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
